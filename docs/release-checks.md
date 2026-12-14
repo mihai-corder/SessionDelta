@@ -1,27 +1,27 @@
 # Windows release checks · v0.3.0-rc.1
 
-**Prepared locally, unsigned.** The Apache-2.0 distribution contains the same two executables as the [Phase 3 local test build](phase3.md). Its ZIP checksum changed because the package now includes `LICENSE`, `NOTICE` and updated guides. Use the checksum distributed with the actual download.
+**Built locally, unsigned.** Both programs were rebuilt after fixing session and title lookup when Windows supplies an 8.3 alias for a parent directory. The scanner expands the checked home directory once and still verifies the final handle before reading. Use the checksum for the exact ZIP you download.
 
 | File | SHA-256 |
 | --- | --- |
-| `SessionDelta-v0.3.0-rc.1-windows-amd64.zip` | `53035402c8d0538b93f871bdeaf466b1d8f2d5ed65c4213603508aefd7b49d13` |
-| `SessionDelta-Desktop.exe` | `32024e60b4e9fa3be7700aec527db7a6e324e57a5f68a0e818572458fad02cd7` |
-| `sessiondelta.exe` | `903d1a062e6d5fd9ab7417a086f363d1b1c6de7d9c1c89e81e9e997f06ce99e4` |
+| `SessionDelta-v0.3.0-rc.1-windows-amd64.zip` | `ef09a435bbdba409eae0dad8c51dc0b8885fd961917732ebcdb0bff73b2bff74` |
+| `SessionDelta-Desktop.exe` | `dcbdee6d660bac9083b2716e32c6ca6641bf3ad1401e8fde552072b4079aedfd` |
+| `sessiondelta.exe` | `bdb1948a850008bcfe12775af4b59516e243b74125916e4953728a84436cd1d9` |
 
-The local build ran Go tests, module verification, vet, TypeScript checks and the Playwright UI suite. The extracted CLI passed tests on 800 synthetic session files and three ancillary files without changes to hashes, modification times or the source directory. The desktop started, displayed synthetic titles, released the panel to the tray, restored monitoring and exited. The earlier 30-minute observation applies to the identical desktop executable. The browser runtime can write a profile and open background connections.
+The local build ran Go tests, module verification, vet, TypeScript checks and the Playwright UI suite. The extracted CLI passed tests on 800 synthetic session files and three ancillary files without changes to hashes, modification times or the source directory. The desktop started, displayed synthetic titles, released the panel to the tray, restored monitoring and exited. The Go suite passed with both regular and short temporary paths. The [30-minute tray test](phase3.md) covers the earlier build and was not repeated for this fix. The browser runtime can write a profile and open background connections.
 
 ## Verify a downloaded ZIP
 
 From this source tree, with PowerShell 7.2+ and the matching ZIP in your current directory, run the following command. For other releases, use the checksum for that exact file from a trusted source.
 
 ```powershell
-.\tools\verify-release.ps1 -Archive .\SessionDelta-v0.3.0-rc.1-windows-amd64.zip -Sha256 53035402c8d0538b93f871bdeaf466b1d8f2d5ed65c4213603508aefd7b49d13
+.\tools\verify-release.ps1 -Archive .\SessionDelta-v0.3.0-rc.1-windows-amd64.zip -Sha256 ef09a435bbdba409eae0dad8c51dc0b8885fd961917732ebcdb0bff73b2bff74
 ```
 
 The script checks the archive name, allowed entries, eight internal hashes and selected private markers. A checksum can detect a mismatch. It cannot authenticate a publisher on its own.
 
 ## 中文说明
 
-本次准备的是未签名 Windows x64 便携候选包。加入项目许可证、署名和新版指南后，ZIP 校验值发生变化。两个可执行程序和第三方声明与 Phase 3 的本机验收版逐字节一致。已重新检查新版压缩包、解压目录、命令行权限边界和原生桌面生命周期。30 分钟托盘实测来自同一桌面程序之前的测试。上表仅适用于此份归档，重新构建的其他文件应使用各自配套的校验值。
+这是未签名的 Windows x64 便携候选包。Windows 有时会用短目录名表示用户目录。修复前，文件大小可见，会话头和标题却可能读取失败。现在程序会展开已检查的主目录名，并保留读取前的文件路径和硬链接检查。两份程序都已重新构建，常规路径与短路径的 Go 测试均通过。新版解压后通过了命令行只读检查和桌面连接、托盘、恢复与退出测试。30 分钟托盘数据来自 Phase 3 的旧版，未在本次修复后重测。
 
 [Build and test](../CONTRIBUTING.md) · [Privacy](portable/PRIVACY.md) · [中文首页](../README.zh-CN.md)

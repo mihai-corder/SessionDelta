@@ -69,7 +69,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath .\SessionDelta-RC
 | 800 份记录，托盘连续监测 30 分钟，共 121 个观测点 | 私有工作集中位数 10.82 MiB |
 | 同样 800 份记录，窗口打开，计入 WebView2 | 约 147 MiB |
 
-测试环境为一台 Windows 11 x64 电脑和本地 SSD，系统文件缓存可能已热。其他设备表现有待验证。[发布包校验值](docs/release-checks.md) · [测试口径与限制](docs/phase3.md) · [归组与监测规则](docs/design.md)
+以上数据来自修复 Windows 短路径问题前的 Phase 3 测试。测试环境为一台 Windows 11 x64 电脑和本地 SSD，系统文件缓存可能已热。其他设备表现有待验证。[发布包校验值](docs/release-checks.md) · [测试口径与限制](docs/phase3.md) · [归组与监测规则](docs/design.md)
 
 ## 分享前的隐私检查
 

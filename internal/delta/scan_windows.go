@@ -56,7 +56,6 @@ func NewScanner(opt Options) (*Scanner, error) {
 	if err != nil || len(filepath.VolumeName(path)) != 2 || len(path) <= 3 || strings.Contains(path[2:], ":") {
 		return nil, errUnsafe
 	}
-	opt.Home = path
 	opt.Titles = opt.Titles && opt.Metadata
 	drive, _ := windows.UTF16PtrFromString(path[:3])
 	var fs [64]uint16
@@ -70,6 +69,22 @@ func NewScanner(opt Options) (*Scanner, error) {
 		}
 		if attr&unsafeAttrs != 0 {
 			return nil, errUnsafe
+		}
+	}
+	// Windows may supply an 8.3 parent in TEMP or CODEX_HOME. Expand only
+	// the checked home, once. Keep the exact final-handle check for every
+	// content read, including when the long name cannot be obtained.
+	opt.Home = path
+	if opt.Metadata {
+		p, err := windows.UTF16PtrFromString(path)
+		if err != nil {
+			return nil, errUnsafe
+		}
+		if size, err := windows.GetLongPathName(p, nil, 0); err == nil && size > 0 {
+			buf := make([]uint16, size)
+			if n, err := windows.GetLongPathName(p, &buf[0], size); err == nil && n > 0 && n < size {
+				opt.Home = windows.UTF16ToString(buf[:n])
+			}
 		}
 	}
 	s := &Scanner{opt: opt}

@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"golang.org/x/sys/windows"
 )
 
 func fixture(t *testing.T, dir, name string, data []byte) string {
@@ -30,6 +32,33 @@ func digest(t *testing.T, path string) [32]byte {
 		t.Fatal(e)
 	}
 	return sha256.Sum256(raw)
+}
+
+func TestShortHomeMetadata(t *testing.T) {
+	home := filepath.Join(t.TempDir(), "SessionDelta long home name")
+	fixture(t, home, "sessions/item.jsonl", record(a, a, "", "", Main))
+	fixture(t, home, "session_index.jsonl", []byte(`{"id":"`+a+`","thread_name":"SD_CANARY_TITLE"}`))
+	p, err := windows.UTF16PtrFromString(home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]uint16, len(home)+1)
+	n, err := windows.GetShortPathName(p, &buf[0], uint32(len(buf)))
+	if err != nil || n == 0 || int(n) >= len(buf) {
+		t.Fatalf("query short name: %v (length %d)", err, n)
+	}
+	short := windows.UTF16ToString(buf[:n])
+	if strings.EqualFold(short, home) {
+		t.Skip("no 8.3 alias on this volume")
+	}
+	sc, err := NewScanner(Options{Home: short, Metadata: true, Titles: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sc.Close()
+	if s := sc.Scan(); s.Gaps != 0 || len(s.Tree.Groups) != 1 || s.Titles[a] != "SD_CANARY_TITLE" {
+		t.Fatalf("8.3 home lost metadata or title: %v", s.Warnings)
+	}
 }
 
 func TestWindowsScan(t *testing.T) {

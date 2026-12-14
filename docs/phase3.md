@@ -1,6 +1,6 @@
 # SessionDelta v0.3.0-rc.1 验收记录
 
-> **版本说明。** 本页记录 Phase 3 历史验收包。Phase 4 发布包加入 Apache-2.0 许可证、NOTICE 并更新使用指南，两个 EXE 和第三方声明逐字节一致。请按下载来源配套的 SHA256SUMS.txt 校验 ZIP。详见 [Phase 4 发布核对](release-checks.md)。
+> **版本说明。** 本页记录 Phase 3 的历史验收包。GitHub 预览版加入 Apache-2.0 许可证、NOTICE 和新版指南，并修复 Windows 短目录名下的会话与标题识别。两份可执行程序均已重新构建。请用下载页面配套的 SHA256SUMS.txt 校验 ZIP。详见 [预览版发布核对](release-checks.md)。
 
 2026-12-14 · Windows 11 专业版 x64 26200.9457 · Ryzen 7 9800X3D，16 个逻辑处理器 · KIOXIA EXCERIA PLUS G4 SSD · NTFS · Go 1.27.4
 

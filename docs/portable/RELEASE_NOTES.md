@@ -25,6 +25,8 @@ Open `SessionDelta-Desktop.exe` in the extracted folder. Switch from **按占用
 
 ## What to expect · 已知边界
 
+- Windows short directory names such as `RUNNER~1` are expanded before reading session headers and titles. The final file path and hard links are still checked. 已修复 Windows 短目录名导致的会话及标题识别失败，保留文件实际路径与硬链接检查。
+
 - **Pre-release, unsigned.** Tested on Windows 11 x64 and local fixed NTFS. Desktop UI and CLI help are in Chinese. Both guides are included. The desktop needs WebView2 and can leave a profile under `%LOCALAPPDATA%\SessionDelta\WebView2-v3`. The runtime can make background connections. The CLI works without WebView2.
 - **未签名候选版。** 仅在一台 Windows 11 x64、固定 NTFS 卷上验证。桌面依赖已安装的 WebView2，可能产生缓存和后台连接。监测的是逻辑长度变化，不能据此判断可回收空间。本工具没有删除功能。
 - **Feedback welcome.** Please tell us which step was confusing and whether you could identify the growing subtask. Share synthetic steps only. 请勿上传真实会话、路径、标题、截图、凭据或 `--local` 输出。

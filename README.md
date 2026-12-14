@@ -69,7 +69,7 @@ SessionDelta measures **net change in logical file length**. Compression, trunca
 | 800 records in the tray, 30 minutes, 121 observations | 10.82 MiB median private working set |
 | Same 800 records with the window open, including WebView2 | About 147 MiB |
 
-Measured on Windows 11 x64 with a local SSD. The OS file cache may have been warm. These measurements cover one system. [Release checksums](docs/release-checks.md) · [Test method and limitations](docs/phase3.md) · [Grouping rules](docs/design.md)
+Measured on Windows 11 x64 with a local SSD during Phase 3, before the Windows short-path fix. The OS file cache may have been warm. These measurements cover one system. [Release checksums](docs/release-checks.md) · [Test method and limitations](docs/phase3.md) · [Grouping rules](docs/design.md)
 
 ## Before sharing
 
