@@ -1,0 +1,190 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SessionDelta demo compositor</title>
+<style>*{margin:0}canvas{display:block}</style>
+<canvas width="1920" height="1080"></canvas>
+<script>
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d')
+const ink='#0b202b', mint='#62efca', paper='#f4fbfc', muted='#acc5d0'
+let images,meta,zh
+const lang=(en,cn)=>zh?cn:en
+const clamp=x=>Math.min(1,Math.max(0,x))
+const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
+function rect(x,y,w,h,r,color,stroke=0){
+  c.beginPath();c.roundRect(x,y,w,h,r)
+  if(stroke){c.lineWidth=stroke;c.strokeStyle=color;c.stroke()}
+  else{c.fillStyle=color;c.fill()}
+}
+function txt(str,x,y,size,color=paper,weight=600,family='Segoe UI',align='left',limit=1280){
+  c.fillStyle=color;c.font=weight+' '+size+'px "'+family+'", "Noto Sans SC", "Microsoft YaHei", sans-serif'
+  c.textAlign=align;c.textBaseline='alphabetic'
+  c.fillText(str,x,y,limit)
+  return c.measureText(str).width
+}
+function backdrop(){
+  const g=c.createRadialGradient(1070,320,50,1070,320,1080)
+  g.addColorStop(0,'#12444b');g.addColorStop(.52,'#102f3a');g.addColorStop(1,ink)
+  c.fillStyle=g;c.fillRect(0,0,1280,720)
+  for(let j=12;j<720;j+=24)for(let i=16;i<1280;i+=24){
+    c.fillStyle='rgba(148,234,219,.09)';c.fillRect(i,j,1.5,1.5)
+  }
+}
+function brand(){
+  c.drawImage(images.logo,53,34,40,40)
+  const w=txt('Session',102,64,28,paper,700)
+  txt('Delta',102+w,64,28,mint,700)
+  rect(296,43,1.5,24,0,'#52747a')
+  txt(lang('Codex disk monitor','Codex 会话存储监测'),316,62,21,muted,500)
+  txt(lang('WINDOWS x64    /    SYNTHETIC DEMO','WINDOWS x64    /    合成数据演示'),1220,61,17,muted,500,'Cascadia Mono','right')
+}
+function photo(name,source,x,y,w,h,r=15){
+  const [l,t,sw,sh]=source
+  c.save()
+  c.shadowColor='#061a2180';c.shadowBlur=36;c.shadowOffsetY=14
+  rect(x,y,w,h,r,'#fff')
+  c.restore()
+  c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.clip()
+  c.drawImage(images[name],2*l,2*t,2*sw,2*sh,x,y,w,h)
+  c.restore()
+  return ([ax,ay,aw,ah])=>[x+(ax-l)*w/sw,y+(ay-t)*h/sh,aw*w/sw,ah*h/sh]
+}
+function mark(box,q,color='#00987e'){
+  const [x,y,w,h]=box
+  if(q<=0)return
+  c.save();c.globalAlpha=clamp(q*3)
+  rect(x,y,w,h,9,color+'11')
+  c.beginPath();c.roundRect(x,y,w,h,9);c.lineWidth=3;c.strokeStyle=color
+  const length=2*(w+h)
+  c.setLineDash([Math.max(.1,length*ease(q)),length]);c.stroke()
+  c.restore()
+}
+function cursor(x,y,after,opacity=1){
+  c.save();c.translate(x,y);c.globalAlpha=opacity
+  if(after>=0 && after<.48) {
+    c.save();c.globalAlpha=opacity*(1-after/.48)
+    c.strokeStyle='#00a887';c.lineWidth=4
+    c.beginPath();c.arc(0,0,8+after*62,0,2*Math.PI);c.stroke();c.restore()
+  }
+  const s=after>-.085 && after<.085?.82:1
+  c.scale(s,s);c.fillStyle='#0c2634';c.strokeStyle='white';c.lineWidth=2.5
+  c.lineJoin='round';c.beginPath();c.moveTo(0,0)
+  for(const [a,b] of [[3,31],[10,23],[17,36],[23,33],[16,20],[28,19]])c.lineTo(a,b)
+  c.closePath();c.stroke();c.fill();c.restore()
+}
+function timeline(t){
+  const boundaries=[0,4,6.5,10,15]
+  const labels=lang(['Size','Growth','Subtasks','Report'],['当前占用','五分钟增长','子任务','脱敏报告'])
+  for(let i=0;i<4;i++){
+    const x=60+294*i, active=t>=boundaries[i]&&t<boundaries[i+1]
+    txt('0'+(i+1),x,662,17,active?mint:muted,500,'Cascadia Mono')
+    txt(labels[i],x+38,662,20,active?paper:muted,600)
+    rect(x,678,276,4,2,'#35535d')
+    const done=clamp((t-boundaries[i])/(boundaries[i+1]-boundaries[i]))
+    if(done)rect(x,678,276*done,4,2,mint)
+  }
+}
+function rank(t){
+  const first=t<4, u=first?t:t-4
+  const name=first?'size':'growth'
+  const headline=first?lang('18 GiB on disk.','最大会话占 18 GiB。'):lang('A smaller session','另一个会话，')
+  const result=first?lang('0 B growth in 5 min.','5 分钟增长 0 B。'):lang('grew by 4 GiB.','5 分钟增长 4 GiB。')
+  const offset=first?0:12*(1-ease(u/.28))
+  const w=txt(headline,60,166+offset,zh?53:54,paper,700)
+  txt(result,60+w+(zh?4:16),166+offset,zh?53:54,mint,700)
+  const map=photo(name,[212,411,931,352],60,197,1160,439)
+  const [x,y,width,height]=map(meta[name].top)
+  mark([x+8,y+3,width-16,height-6],first?1:u/.35)
+  const [ax,ay,aw,ah]=map(meta[name].sort)
+  let X=ax+aw*.63,Y=ay+ah*.55
+  if(first){
+    const p=ease((t-2.66)/1.19)
+    X+=(1-p)*69;Y+=(1-p)*154
+    cursor(X,Y,t-4,ease((t-2.36)/.26))
+  }else{
+    const p=ease((u-1.05)/1.23)
+    cursor(X-p*105,Y+p*(y+height*.68-Y),u<.8?u:t-6.5)
+  }
+}
+function breakdown(t){
+  const u=t-6.5, entry=ease(u/.28)
+  const map=photo('detail',[671,68,508,501],660+38*(1-entry),99,538,531)
+  const [x,y,w,h]=map(meta.detail.child)
+  mark([x-2,y-2,w+4,h+4],(u-.4)/.36)
+  txt(lang('One subtask','其中一个子任务'),61,205,zh?52:56,paper,700)
+  txt(lang('added 1.50 GiB.','增加了 1.50 GiB。'),61,276,zh?52:56,mint,700)
+  txt(lang('Four threads in this session','主线程和子任务共增长 4 GiB'),63,351,25,muted,500)
+  let cursorX=64
+  for(const [i,n] of [.50,.75,1.25,1.50].entries()){
+    const width=528*n/4
+    const p=ease((u-.1-i*.12)/.54)
+    rect(cursorX,380,width-5,16,4,'#284651')
+    if(p) rect(cursorX,380,(width-5)*p,16,4,i===3?mint:['#7f9fad','#8fbac4','#b1d5dc'][i])
+    txt(n.toFixed(2),cursorX,430,20,i===3?mint:paper,600,'Cascadia Mono')
+    cursorX+=width
+  }
+  txt(lang('Main','主线程'),64,470,17,muted,500)
+  txt(lang('Three subtasks  /  GiB','三个子任务  /  GiB'),152,470,17,muted,500)
+  cursor(x+w-125,y+h-29-54*(1-ease((u-.3)/.7)),u-1,ease((u-.3)/.45)*(1-ease((u-2.5)/.5)))
+}
+function report(t){
+  const u=t-10
+  if(u<.88){
+    const map=photo('growth',[0,0,1180,780],228,93,824,545)
+    const [x,y,w,h]=map(meta.growth.report)
+    const p=ease(u/.62)
+    cursor(x+.5*w+160*(1-p),y+.5*h+45*(1-p),u-.68)
+    return
+  }
+  const map=photo('report',[281,97,618,586],646,99,555,526)
+  const [x,y,w,h]=map(meta.report.hint)
+  mark([x-7,y-6,w+15,h+12],(u-1.2)/.42)
+  txt(lang('Review the report','分享前，先看一眼'),61,216,zh?52:55,paper,700)
+  txt(lang('before sharing.','脱敏报告。'),61,285,zh?52:55,mint,700)
+  txt(lang('Titles, paths, timestamps and','隐藏标题、目录、绝对时间和真实 ID。'),63,359,26,muted,500)
+  txt(lang('real IDs are omitted.','支持 Markdown 和 JSON 预览。'),63,399,26,muted,500)
+  const cb=map(meta.report.copy)
+  const q=ease((u-2.2)/1.22)
+  cursor(cb[0]+cb[2]*.73-90*(1-q),cb[1]+20-90*(1-q),-2,ease((u-2.2)/.35)*(1-ease((u-3.65)/.44)))
+  c.save();c.globalAlpha=ease((u-2.3)/.36)
+  txt(lang('Try the built-in demo','打开软件即可体验内置示例'),63,522,25,mint,600)
+  c.restore()
+}
+function banner(){
+  backdrop()
+  c.drawImage(images.logo,56,64,45,45)
+  const w=txt('Session',111,98,32,paper,700)
+  txt('Delta',111+w,98,32,mint,700)
+  txt('Which Codex',56,230,64,paper,700)
+  txt('session grew',56,308,64,paper,700)
+  txt('the fastest?',56,386,64,mint,700)
+  txt('Trace disk growth to a subtask.',60,465,28,paper,500)
+  txt('WINDOWS x64    /    READ-ONLY',60,561,19,muted,500,'Cascadia Mono')
+  const map=photo('detail',[671,68,508,501],661,51,534,527)
+  const [x,y,wc,h]=map(meta.detail.child)
+  mark([x-2,y-2,wc+4,h+4],1)
+  txt('SYNTHETIC EXAMPLE',1193,607,15,muted,500,'Cascadia Mono','right')
+}
+async function init(data){
+  meta=data.meta;images={}
+  for(const [k,src] of Object.entries(data.src)){
+    const im=new Image();im.src=src;await im.decode();images[k]=im
+  }
+}
+function frame([t,locale,preview]){
+  zh=locale==='zh'
+  c.resetTransform()
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+  if(locale==='cover'){
+    canvas.width=1280;canvas.height=640
+    banner()
+    return canvas.toDataURL('image/png').split(',')[1]
+  }
+  c.scale(1.5,1.5)
+  backdrop();brand()
+  if(t<6.5)rank(t)
+  else if(t<10)breakdown(t)
+  else report(t)
+  timeline(t)
+  return canvas.toDataURL(preview?'image/png':'image/jpeg',.965).split(',')[1]
+}
+</script>

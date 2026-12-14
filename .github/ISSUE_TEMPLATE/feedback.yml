@@ -1,0 +1,28 @@
+name: First try · 首次体验
+description: Which step helped or got in the way? 哪一步有帮助或让你卡住了？
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. No logs, screenshots, names, paths or IDs.
+        这里是公开页面，请勿提供任何真实数据或附件。
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get? · 体验进度
+      options:
+        - Only viewed the demo · 只看了演示
+        - Could not launch · 未能启动
+        - Opened the built-in example · 打开了内置示例
+        - Tried a local scan · 尝试了本机扫描
+        - Used it again · 再次使用
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What did you learn or where did you get stuck? · 做出了什么判断，或卡在哪一步？
+      description: One sentence in English or Chinese is enough. 用一句话描述即可。
+    validations:
+      required: true

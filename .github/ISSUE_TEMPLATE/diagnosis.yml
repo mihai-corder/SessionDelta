@@ -1,0 +1,43 @@
+name: Unexpected result · 结果异常
+description: Report a reproducible problem with synthetic data. 请只使用合成示例。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a possible privacy leak, use **Security → Report a vulnerability**.
+        请勿公开隐私问题或粘贴原始记录、真实截图、路径、标题或 ID。
+  - type: input
+    id: version
+    attributes:
+      label: SessionDelta version and Windows build · 程序版本与系统构建号
+      placeholder: v0.3.0-rc.1 / Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode · 使用模式
+      options:
+        - Built-in demo · 示例
+        - Attributes · 文件属性
+        - Grouping · 会话分组
+        - Local titles · 本机标题
+        - CLI
+        - Startup or installation · 启动或安装
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Synthetic steps, expected and actual behavior · 合成复现步骤、预期和实际结果
+      description: Use invented names and sizes. No real data, logs or screenshots.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy · 隐私
+      options:
+        - label: I have excluded private information. 已移除所有私人信息。
+          required: true
